@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<title>定时关机</title>
+<style>
+html,body{overflow:hidden}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#f2f2f7;color:#1c1c1e;font-family:"Segoe UI","Microsoft YaHei",sans-serif;padding:12px 16px 8px}
+.wrap{max-width:430px;margin:0 auto}
+.h1{font-size:26px;font-weight:700;letter-spacing:-.5px;line-height:32px}
+.sub{color:#8e8e93;font-size:13px;margin-top:2px;margin-bottom:10px}
+.gt{font-size:12px;color:#8e8e93;text-transform:uppercase;letter-spacing:.5px;margin:0 0 4px 12px;font-weight:700}
+.card{background:#fff;border-radius:14px;box-shadow:0 1px 3px rgba(0,0,0,.06);margin-bottom:10px;position:relative;z-index:5}
+.card.top{z-index:60}
+.row{min-height:44px;padding:7px 14px;border-bottom:1px solid rgba(60,60,67,.1);overflow:hidden}
+.row:last-child{border-bottom:none}
+.ic{width:28px;height:28px;border-radius:7px;float:left;margin-right:12px;color:#fff;font-size:15px;text-align:center;line-height:28px}
+.ic.b{background:#007aff}.ic.p{background:#af52de}
+.lab{font-size:16px;line-height:28px}
+.sw{float:right;position:relative;width:50px;height:30px;margin-top:-1px}
+.sw input{opacity:0;width:0;height:0}
+.sl{position:absolute;top:0;left:0;right:0;bottom:0;background:#e9e9ea;border-radius:30px;transition:.2s;cursor:pointer}
+.sl:before{content:"";position:absolute;width:26px;height:26px;left:2px;top:2px;background:#fff;border-radius:50%;box-shadow:0 2px 4px rgba(0,0,0,.2);transition:.2s}
+.sw input:checked+.sl{background:#34c759}
+.sw input:checked+.sl:before{transform:translateX(20px)}
+.field{padding:7px 14px;border-bottom:1px solid rgba(60,60,67,.1);position:relative}
+.field:last-child{border-bottom:none}
+#sTimeField,#timeField{z-index:6}
+.cap{font-size:12px;color:#8e8e93;margin-bottom:4px}
+.timebar{background:#f2f2f7;border-radius:11px;padding:7px 10px;text-align:center;font-size:0;overflow:visible}
+.tpick{display:inline-block;vertical-align:top;width:82px;background:#fff;border-radius:9px;padding:5px 0 4px;text-align:center;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.05);position:relative;font-size:12px}
+.tpick:hover{background:#f7faff}
+.tpick.open{background:#eaf2ff;z-index:20}
+.tpick .tv{display:block;font-size:28px;font-weight:600;line-height:32px;color:#1c1c1e;letter-spacing:1px}
+.tpick .tl{display:block;font-size:11px;color:#8e8e93;line-height:15px;margin-top:1px}
+.tpick .ar{font-size:8px;color:#007aff;margin-left:3px;vertical-align:1px}
+.tcolon{display:inline-block;vertical-align:top;width:22px;font-size:22px;font-weight:700;line-height:32px;margin:5px 6px 0;color:#1c1c1e;text-align:center}
+.drop{position:absolute;top:100%;margin-top:5px;left:0;width:100%;max-height:200px;overflow-y:auto;background:#fff;border-radius:11px;border:1px solid rgba(60,60,67,.08);box-shadow:0 8px 26px rgba(0,0,0,.16);padding:4px;z-index:30;display:none;font-size:14px}
+.drop.show{display:block}
+.ditem{height:30px;line-height:30px;padding:0 10px;font-size:14px;border-radius:7px;cursor:pointer;color:#1c1c1e}
+.ditem:hover{background:#f2f2f7}
+.ditem.sel{background:#eaf2ff;color:#007aff;font-weight:700}
+.ditem .ck{float:right;color:#007aff;font-weight:700}
+.quick{overflow:hidden}
+.qcard{float:left;width:23.5%;margin-right:2%;background:#f2f2f7;border-radius:9px;padding:8px 0;text-align:center;cursor:pointer;font-size:13px;line-height:16px;font-weight:600;color:#007aff;user-select:none;-webkit-user-select:none}
+.qcard:hover{background:#e5f0ff}
+.qcard:active{background:#d6e8ff}
+.qcard.last{margin-right:0}
+.seg{background:#e9e9ea;border-radius:9px;padding:2px;overflow:hidden}
+.seg button{width:25%;float:left;border:none;background:transparent;padding:7px 0;font-size:13px;color:#1c1c1e;cursor:pointer;font-family:inherit;outline:none}
+.seg button.on{background:#fff;border-radius:7px;box-shadow:0 1px 3px rgba(0,0,0,.14);font-weight:600}
+.btnrow{overflow:hidden}
+.btnrow .btn{float:left;width:49%;margin-bottom:0;padding:9px 0;font-size:15px}
+.btnrow .btn+.btn{float:right}
+.btn{width:100%;padding:10px;border:none;border-radius:11px;font-size:16px;font-weight:700;color:#fff;cursor:pointer;margin-bottom:9px;font-family:inherit}
+.btn:active{opacity:.8}
+.b1{background:#007aff}.b3{background:#e9e9ea;color:#1c1c1e}
+.status{padding:8px 14px;font-size:14px;line-height:1.55}
+.st{float:right;font-weight:700}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.dot.on{background:#34c759}.dot.off{background:#c7c7cc}
+.foot{font-size:11px;color:#8e8e93;text-align:center;margin-top:6px;line-height:1.5}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:rgba(28,28,30,.94);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:.2s;max-width:86%;text-align:center;z-index:100}
+#toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="h1">定时关机</div>
+  <div class="sub">设定几点几分关机，也可每天固定时间自动关机</div>
+
+  <div class="gt">单次定时</div>
+  <div class="card">
+    <div class="field">
+      <div class="cap">快捷定时（点击卡片即开始）</div>
+      <div class="quick" id="quick">
+        <div class="qcard" data-m="10">10 分钟</div>
+        <div class="qcard" data-m="20">20 分钟</div>
+        <div class="qcard" data-m="30">30 分钟</div>
+        <div class="qcard last" data-m="60">1 小时</div>
+      </div>
+    </div>
+    <div class="field" id="sTimeField">
+      <div class="cap">或指定关机时刻（点击数字选择，仅生效一次，已过按明天算）</div>
+      <div class="timebar">
+        <div class="tpick" id="sHH">
+          <span class="tv" id="sHHNum">--</span>
+          <div class="tl">小时<span class="ar">&#9660;</span></div>
+          <div class="drop" id="sHHDrop"></div>
+        </div>
+        <div class="tcolon">:</div>
+        <div class="tpick" id="sMM">
+          <span class="tv" id="sMMNum">--</span>
+          <div class="tl">分钟<span class="ar">&#9660;</span></div>
+          <div class="drop" id="sMMDrop"></div>
+        </div>
+      </div>
+    </div>
+    <div class="field">
+      <div class="btnrow">
+        <button class="btn b1" id="startOnce">开始定时</button>
+        <button class="btn b3" id="stopOnce">取消定时</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="gt">每日关机</div>
+  <div class="card">
+    <div class="row">
+      <div class="ic p">&#128336;</div>
+      <div class="lab">每天自动关机</div>
+      <div class="sw"><input type="checkbox" id="toggle" checked><div class="sl"></div></div>
+    </div>
+    <div class="field" id="timeField">
+      <div class="cap">关机时间（点击数字直接选择）</div>
+      <div class="timebar">
+        <div class="tpick" id="hhPick">
+          <span class="tv" id="hhNum">23</span>
+          <div class="tl">小时<span class="ar">&#9660;</span></div>
+          <div class="drop" id="hhDrop"></div>
+        </div>
+        <div class="tcolon">:</div>
+        <div class="tpick" id="mmPick">
+          <span class="tv" id="mmNum">00</span>
+          <div class="tl">分钟<span class="ar">&#9660;</span></div>
+          <div class="drop" id="mmDrop"></div>
+        </div>
+      </div>
+    </div>
+    <div class="field">
+      <div class="cap">到点后倒计时</div>
+      <div class="seg" id="seg">
+        <button data-v="0">立即</button>
+        <button data-v="30">30 秒</button>
+        <button data-v="60" class="on">60 秒</button>
+        <button data-v="120">2 分钟</button>
+      </div>
+    </div>
+    <div class="field">
+      <div class="btnrow">
+        <button class="btn b1" id="apply">保存每日设置</button>
+        <button class="btn b3" id="cancel">取消每日关机</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="gt">当前状态</div>
+  <div class="card status">
+    <div>单次定时 <span class="st"><span id="odot" class="dot off"></span><span id="ostxt">未开启</span></span></div>
+    <div>每日关机 <span class="st"><span id="dot" class="dot off"></span><span id="stxt">未开启</span></span></div>
+    <div>下次执行 <span class="st" id="next">—</span></div>
+  </div>
+
+  <div class="foot">单文件绿色版 · 使用 Windows 自带定时与关机命令<br>临时取消关机：Win+R 输入 shutdown /a</div>
+</div>
+<div id="toast"></div>
+
+<script>
+function $(id){return document.getElementById(id);}
+function pad(n){return ('0'+n).slice(-2);}
+var sHour=0,sMin=0,hour=23,minute=0,delay=60;
+var d0=new Date();d0.setMinutes(d0.getMinutes()+30);sHour=d0.getHours();sMin=d0.getMinutes();
+function syncTime(){
+  $('sHHNum').textContent=pad(sHour);$('sMMNum').textContent=pad(sMin);
+  $('hhNum').textContent=pad(hour);$('mmNum').textContent=pad(minute);
+}
+
+var allDrops=['sHHDrop','sMMDrop','hhDrop','mmDrop'];
+var allPicks=['sHH','sMM','hhPick','mmPick'];
+var activeCard=null;
+function closeDrops(){
+  for(var i=0;i<allDrops.length;i++)$(allDrops[i]).className='drop';
+  for(var j=0;j<allPicks.length;j++)$(allPicks[j]).className='tpick';
+  if(activeCard){activeCard.className=activeCard.className.replace(/\s*top\b/g,'');activeCard=null;}
+}
+function buildDrop(dropId,max,cur,onPick){
+  var box=$(dropId),html='';
+  for(var n=0;n<=max;n++){
+    html+='<div class="ditem'+(n===cur?' sel':'')+'" data-n="'+n+'">'+pad(n)+'<span class="ck">'+(n===cur?'&#10003;':'')+'</span></div>';
+  }
+  box.innerHTML=html;
+  var items=box.getElementsByTagName('div');
+  for(var i=0;i<items.length;i++){
+    items[i].onclick=function(e){
+      if(e && e.stopPropagation)e.stopPropagation();
+      else window.event.cancelBubble=true;
+      onPick(parseInt(this.getAttribute('data-n'),10));
+      closeDrops();
+    };
+  }
+}
+function toggleDrop(pickId,dropId,max,cur,onPick){
+  var box=$(dropId),willOpen=box.className.indexOf('show')<0;
+  closeDrops();
+  if(willOpen){
+    buildDrop(dropId,max,cur,onPick);
+    box.className='drop show';
+    $(pickId).className='tpick open';
+    var card=$(pickId).parentNode;
+    while(card && (' '+card.className+' ').indexOf(' card ')<0)card=card.parentNode;
+    if(card){card.className=card.className+' top';activeCard=card;}
+    setTimeout(function(){box.scrollTop=cur*30-70;},10);
+  }
+}
+$('sHH').onclick=function(e){e.stopPropagation();toggleDrop('sHH','sHHDrop',23,sHour,function(v){sHour=v;syncTime();});};
+$('sMM').onclick=function(e){e.stopPropagation();toggleDrop('sMM','sMMDrop',59,sMin,function(v){sMin=v;syncTime();});};
+$('hhPick').onclick=function(e){e.stopPropagation();toggleDrop('hhPick','hhDrop',23,hour,function(v){hour=v;syncTime();});};
+$('mmPick').onclick=function(e){e.stopPropagation();toggleDrop('mmPick','mmDrop',59,minute,function(v){minute=v;syncTime();});};
+document.onclick=closeDrops;
+
+var segBtns=$('seg').getElementsByTagName('button');
+for(var i=0;i<segBtns.length;i++){
+  segBtns[i].onclick=function(){
+    for(var j=0;j<segBtns.length;j++)segBtns[j].className='';
+    this.className='on';
+    delay=parseInt(this.getAttribute('data-v'),10);
+  };
+}
+function toast(msg,ok){var t=$('toast');t.textContent=msg;t.style.background=ok?'rgba(28,28,30,.94)':'rgba(255,59,48,.94)';t.className='show';setTimeout(function(){t.className='';},2800);}
+function ext(fn,arg){try{return window.external[fn](arg);}catch(e){return 'err';}}
+function refresh(){
+  var o=ext('onceStatus','');
+  if(o.indexOf('on|')===0){
+    $('odot').className='dot on';$('ostxt').textContent='已开启 · '+o.substring(3)+' 关机';
+  }else{
+    $('odot').className='dot off';$('ostxt').textContent='未开启';
+  }
+  var r=ext('status','');
+  if(r.indexOf('on|')===0){
+    $('dot').className='dot on';$('stxt').textContent='已开启';$('next').textContent=r.substring(3);
+    if(!$('toggle').checked)$('toggle').checked=true;
+  }else{
+    $('dot').className='dot off';$('stxt').textContent='未开启';$('next').textContent='—';
+    if($('toggle').checked)$('toggle').checked=false;
+  }
+}
+var qcards=$('quick').getElementsByTagName('div');
+for(var qi=0;qi<qcards.length;qi++){
+  qcards[qi].onclick=function(){
+    var m=parseInt(this.getAttribute('data-m'),10);
+    var r=ext('setOnce',String(m));
+    if(r.indexOf('ok|')===0)toast('已设置 '+m+' 分钟后关机（'+r.substring(3)+'）· 取消请点「取消定时」',true);
+    else toast('设置失败，请重试',false);
+    refresh();
+  };
+}
+$('startOnce').onclick=function(){
+  var r=ext('setOnceAt',pad(sHour)+'|'+pad(sMin));
+  if(r.indexOf('ok|')===0)toast('已设置 '+r.substring(3)+' 关机 · 取消请点「取消定时」',true);
+  else toast('设置失败，请重试',false);
+  refresh();
+};
+$('stopOnce').onclick=function(){
+  var r=ext('cancelOnce','');
+  toast(r==='ok'?'已取消单次定时关机':'当前没有待执行的单次定时',r==='ok');refresh();
+};
+$('apply').onclick=function(){
+  var arg=pad(hour)+'|'+pad(minute)+'|'+delay;
+  var r=ext('setTask',arg);
+  if(r==='ok'){toast('已设置每天 '+pad(hour)+':'+pad(minute)+' 自动关机',true);refresh();}
+  else{toast('设置失败，请确认以管理员身份运行',false);}
+};
+$('cancel').onclick=function(){
+  var r=ext('cancelTask','');
+  toast(r==='ok'?'已取消每天自动关机':'当前没有自动关机任务',r==='ok');refresh();
+};
+$('toggle').onchange=function(){if(this.checked)$('apply').click();else $('cancel').click();};
+syncTime();
+refresh();
+</script>
+</body>
+</html>

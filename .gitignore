@@ -1,0 +1,9 @@
+# 构建中间产物
+_generated.cs
+*.log
+
+# 编辑器 / 系统文件
+.vs/
+*.user
+Thumbs.db
+.DS_Store
