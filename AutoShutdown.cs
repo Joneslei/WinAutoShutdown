@@ -297,14 +297,19 @@ namespace AutoShutdownApp
         {
             this.Text = "定时关机";
             this.StartPosition = FormStartPosition.CenterScreen;
-            this.FormBorderStyle = FormBorderStyle.Sizable;
+            this.AutoScaleMode = AutoScaleMode.None;
+            this.FormBorderStyle = FormBorderStyle.FixedSingle;
+            this.MaximizeBox = false;
             System.Drawing.Rectangle area = Screen.PrimaryScreen.WorkingArea;
-            this.MinimumSize = new System.Drawing.Size(
-                Math.Min(400, Math.Max(240, area.Width - 12)),
-                Math.Min(440, Math.Max(240, area.Height - 12)));
-            this.Size = new System.Drawing.Size(
-                Math.Min(500, Math.Max(240, area.Width - 16)),
-                Math.Min(660, Math.Max(240, area.Height - 16)));
+            const double goldenRatio = 1.61803398875;
+            int height = Math.Min(680, Math.Max(240, area.Height - 24));
+            int width = (int)Math.Round(height / goldenRatio);
+            if (width > area.Width - 24)
+            {
+                width = Math.Max(160, area.Width - 24);
+                height = (int)Math.Round(width * goldenRatio);
+            }
+            this.Size = new System.Drawing.Size(width, height);
             this.BackColor = System.Drawing.Color.FromArgb(243, 244, 248);
 
             WebBrowser wb = new WebBrowser();
