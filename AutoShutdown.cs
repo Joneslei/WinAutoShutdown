@@ -5,6 +5,8 @@ using System.Diagnostics;
 using System.Windows.Forms;
 using Microsoft.Win32;
 using System.Runtime.InteropServices;
+using System.Security.Principal;
+using System.ComponentModel;
 
 namespace AutoShutdownApp
 {
@@ -16,6 +18,12 @@ namespace AutoShutdownApp
         private const string OnceKey = @"HKEY_CURRENT_USER\Software\AutoShutdownTool";
         private const string OnceValue = "OnceEndTicks";
         private static DateTime onceEnd = DateTime.MinValue;
+        private static string lastError = "";
+
+        public string getLastError(string dummy)
+        {
+            return lastError;
+        }
 
         private static string Run(string file, string args)
         {
@@ -28,7 +36,7 @@ namespace AutoShutdownApp
             try
             {
                 ProcessStartInfo psi = new ProcessStartInfo();
-                psi.FileName = file;
+                psi.FileName = Path.Combine(Environment.SystemDirectory, file + ".exe");
                 psi.Arguments = args;
                 psi.UseShellExecute = false;
                 psi.CreateNoWindow = true;
@@ -39,27 +47,39 @@ namespace AutoShutdownApp
                 string err = p.StandardError.ReadToEnd();
                 p.WaitForExit();
                 exitCode = p.ExitCode;
+                if (exitCode != 0)
+                    lastError = file + " (退出代码 " + exitCode + ")\n" +
+                        (String.IsNullOrWhiteSpace(err) ? output.Trim() : err.Trim());
                 return output;
             }
-            catch { exitCode = -1; return ""; }
+            catch (Exception ex) { lastError = file + ": " + ex.Message; exitCode = -1; return ""; }
+        }
+
+        private static dynamic TaskFolder()
+        {
+            Type type = Type.GetTypeFromProgID("Schedule.Service", true);
+            dynamic service = Activator.CreateInstance(type);
+            service.Connect();
+            return service.GetFolder("\\");
+        }
+
+        private static void RecordTaskError(Exception ex)
+        {
+            lastError = "任务计划程序 (0x" + ex.HResult.ToString("X8") + ")\n" + ex.Message;
         }
 
         // 返回 "on|下次运行时间" 或 "off"
         public string status(string dummy)
         {
-            string output = Run("schtasks", "/Query /TN AutoShutdown /FO CSV /NH");
-            if (output.IndexOf("AutoShutdown") >= 0)
+            try
             {
-                string next = "";
-                string[] lines = output.Split(new char[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
-                if (lines.Length > 0)
-                {
-                    string[] cols = lines[0].Split(',');
-                    if (cols.Length > 1) next = cols[1].Trim().Trim('"');
-                }
-                return "on|" + next;
+                dynamic folder = TaskFolder();
+                dynamic task = folder.GetTask("AutoShutdown");
+                if (!(bool)task.Enabled) return "off";
+                DateTime next = (DateTime)task.NextRunTime;
+                return "on|" + next.ToString("yyyy-MM-dd HH:mm");
             }
-            return "off";
+            catch { return "off"; }
         }
 
         // arg 格式: "HH|MM|DELAY"
@@ -67,17 +87,47 @@ namespace AutoShutdownApp
         {
             string[] a = arg.Split('|');
             if (a.Length != 3) return "fail";
-            string hh = a[0], mm = a[1], delay = a[2];
-            string tr = "\"shutdown /s /t " + delay + "\"";
-            string args = "/Create /TN AutoShutdown /TR " + tr + " /SC DAILY /ST " + hh + ":" + mm + " /F";
-            Run("schtasks", args);
-            return status("").StartsWith("on|") ? "ok" : "fail";
+            int hh, mm, delay;
+            if (!int.TryParse(a[0], out hh) || !int.TryParse(a[1], out mm)
+                || !int.TryParse(a[2], out delay) || hh < 0 || hh > 23
+                || mm < 0 || mm > 59 || delay < 0 || delay > 315360000)
+                return "fail";
+            try
+            {
+                Type type = Type.GetTypeFromProgID("Schedule.Service", true);
+                dynamic service = Activator.CreateInstance(type);
+                service.Connect();
+                dynamic folder = service.GetFolder("\\");
+                dynamic task = service.NewTask(0);
+                task.RegistrationInfo.Description = "每日定时关机";
+                string user = WindowsIdentity.GetCurrent().Name;
+                task.Principal.UserId = user;
+                task.Principal.LogonType = 3; // Interactive token
+                task.Principal.RunLevel = 1; // Highest available
+                task.Settings.Enabled = true;
+                task.Settings.DisallowStartIfOnBatteries = false;
+                task.Settings.StopIfGoingOnBatteries = false;
+                dynamic trigger = task.Triggers.Create(2); // Daily
+                trigger.StartBoundary = DateTime.Today.AddHours(hh).AddMinutes(mm).ToString("yyyy-MM-dd'T'HH:mm:ss");
+                trigger.DaysInterval = (short)1;
+                dynamic action = task.Actions.Create(0); // Exec
+                action.Path = Path.Combine(Environment.SystemDirectory, "shutdown.exe");
+                action.Arguments = "/s /t " + delay;
+                folder.RegisterTaskDefinition("AutoShutdown", task, 6, user, null, 3, null);
+                return "ok";
+            }
+            catch (Exception ex) { RecordTaskError(ex); return "fail"; }
         }
 
         public string cancelTask(string dummy)
         {
-            Run("schtasks", "/Delete /TN AutoShutdown /F");
-            return "ok";
+            try
+            {
+                dynamic folder = TaskFolder();
+                folder.DeleteTask("AutoShutdown", 0);
+                return "ok";
+            }
+            catch (Exception ex) { RecordTaskError(ex); return "fail"; }
         }
 
         public string now(string dummy)
@@ -90,7 +140,7 @@ namespace AutoShutdownApp
         public string setOnce(string minutes)
         {
             int m;
-            if (!int.TryParse(minutes, out m) || m <= 0) return "fail";
+            if (!int.TryParse(minutes, out m) || m <= 0 || m > 5256000) return "fail";
             int code;
             Run("shutdown", "/s /t " + (m * 60), out code);
             if (code != 0) return "fail";
@@ -131,8 +181,7 @@ namespace AutoShutdownApp
             return code == 0 ? "ok" : "fail";
         }
 
-        // 返回 "on|预计关机时间 HH:mm" 或 "off"
-        public string onceStatus(string dummy)
+        private static DateTime ReadOnceEnd()
         {
             DateTime end = onceEnd;
             if (end == DateTime.MinValue)
@@ -146,9 +195,57 @@ namespace AutoShutdownApp
                 }
                 catch { }
             }
+            return end;
+        }
+
+        public string onceStatus(string dummy)
+        {
+            DateTime end = ReadOnceEnd();
             if (end > DateTime.Now)
                 return "on|" + end.ToString("M月d日 HH:mm");
             return "off";
+        }
+
+        private static long UnixMilliseconds(DateTime value)
+        {
+            if (value <= DateTime.Now) return 0;
+            return (long)(value.ToUniversalTime() - new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)).TotalMilliseconds;
+        }
+
+        // 供界面显示下一次计划时间，0 表示未开启
+        public string getScheduleTimes(string dummy)
+        {
+            long once = UnixMilliseconds(ReadOnceEnd());
+            long daily = 0;
+            try
+            {
+                dynamic folder = TaskFolder();
+                dynamic task = folder.GetTask("AutoShutdown");
+                if ((bool)task.Enabled)
+                    daily = UnixMilliseconds((DateTime)task.NextRunTime);
+            }
+            catch { }
+            return once.ToString(System.Globalization.CultureInfo.InvariantCulture) + "|" +
+                daily.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        }
+
+        public string getDailySettings(string dummy)
+        {
+            try
+            {
+                dynamic folder = TaskFolder();
+                dynamic task = folder.GetTask("AutoShutdown");
+                dynamic definition = task.Definition;
+                dynamic trigger = definition.Triggers.Item(1);
+                dynamic action = definition.Actions.Item(1);
+                DateTime start = DateTime.Parse((string)trigger.StartBoundary,
+                    System.Globalization.CultureInfo.InvariantCulture);
+                string[] args = ((string)action.Arguments).Split(' ');
+                int delay;
+                if (args.Length < 3 || !int.TryParse(args[args.Length - 1], out delay)) return "";
+                return start.Hour.ToString("D2") + "|" + start.Minute.ToString("D2") + "|" + delay;
+            }
+            catch { return ""; }
         }
     }
 
@@ -157,6 +254,27 @@ namespace AutoShutdownApp
         [STAThread]
         static void Main()
         {
+            using (WindowsIdentity identity = WindowsIdentity.GetCurrent())
+            {
+                WindowsPrincipal principal = new WindowsPrincipal(identity);
+                if (!principal.IsInRole(WindowsBuiltInRole.Administrator))
+                {
+                    try
+                    {
+                        ProcessStartInfo elevate = new ProcessStartInfo(Application.ExecutablePath);
+                        elevate.UseShellExecute = true;
+                        elevate.Verb = "runas";
+                        Process.Start(elevate);
+                    }
+                    catch (Win32Exception ex)
+                    {
+                        MessageBox.Show(ex.NativeErrorCode == 1223
+                            ? "已取消管理员授权，无法继续运行。"
+                            : "无法获取管理员权限：" + ex.Message, "定时关机");
+                    }
+                    return;
+                }
+            }
             // 让内嵌 WebBrowser 使用 IE11 渲染模式
             try
             {
@@ -178,17 +296,16 @@ namespace AutoShutdownApp
         public MainForm()
         {
             this.Text = "定时关机";
-            this.Width = 480;
-            this.Height = 900;
+            this.ClientSize = new System.Drawing.Size(500, 740);
+            this.MinimumSize = new System.Drawing.Size(430, 500);
             this.StartPosition = FormStartPosition.CenterScreen;
-            this.MaximizeBox = false;
-            this.FormBorderStyle = FormBorderStyle.FixedDialog;
-            this.BackColor = System.Drawing.Color.FromArgb(242, 242, 247);
+            this.FormBorderStyle = FormBorderStyle.Sizable;
+            this.BackColor = System.Drawing.Color.FromArgb(243, 244, 248);
 
             WebBrowser wb = new WebBrowser();
             wb.Dock = DockStyle.Fill;
             wb.ObjectForScripting = new Bridge();
-            wb.ScrollBarsEnabled = false;
+            wb.ScrollBarsEnabled = true;
             wb.DocumentCompleted += delegate(object s, WebBrowserDocumentCompletedEventArgs e) {
                 try { wb.Document.InvokeScript("refresh"); } catch { }
             };

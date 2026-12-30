@@ -50,7 +50,7 @@ if not exist "_generated.cs" (
 echo [2/2] Compiling EXE...
 set "ICON_OPT="
 if exist "app.ico" set "ICON_OPT=/win32icon:app.ico"
-"%CSC%" /nologo /target:winexe /out:"AutoShutdown.exe" %ICON_OPT% /reference:System.dll /reference:System.Windows.Forms.dll /reference:System.Drawing.dll /reference:System.Core.dll _generated.cs
+"%CSC%" /nologo /target:winexe /out:"AutoShutdown.exe" %ICON_OPT% /reference:System.dll /reference:System.Windows.Forms.dll /reference:System.Drawing.dll /reference:System.Core.dll /reference:Microsoft.CSharp.dll _generated.cs
 
 if errorlevel 1 (
   echo.
