@@ -302,7 +302,7 @@ namespace AutoShutdownApp
             this.MaximizeBox = false;
             System.Drawing.Rectangle area = Screen.PrimaryScreen.WorkingArea;
             const double goldenRatio = 1.61803398875;
-            int height = Math.Min(680, Math.Max(240, area.Height - 24));
+            int height = Math.Min(810, Math.Max(240, area.Height - 24));
             int width = (int)Math.Round(height / goldenRatio);
             if (width > area.Width - 24)
             {
