@@ -47,7 +47,8 @@ Windows 10 / 11 单文件定时关机工具。通过简洁的计划概览管理�
 - AutoShutdown.cs 提供 WinForms 窗口和 Windows 接口。
 - _src.html 包含界面和交互逻辑。
 - build.ps1 将界面嵌入生成的 C# 文件。
-- app.ico 为应用图标。
+- app.ico 为应用图标，包含 16 至 256 像素的多种尺寸。
+- app.svg 为图标矢量设计稿，build-icon.ps1 可重新生成 ICO。
 
 ## 许可证
 

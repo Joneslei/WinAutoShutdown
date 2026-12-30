@@ -296,6 +296,8 @@ namespace AutoShutdownApp
         public MainForm()
         {
             this.Text = "定时关机";
+            this.ShowIcon = true;
+            try { this.Icon = System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
             this.StartPosition = FormStartPosition.CenterScreen;
             this.AutoScaleMode = AutoScaleMode.None;
             this.FormBorderStyle = FormBorderStyle.FixedSingle;
