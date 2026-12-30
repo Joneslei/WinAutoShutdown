@@ -58,13 +58,21 @@ h1{font-size:25px;line-height:1.3;font-weight:700;letter-spacing:.5px}
 .duration-input{width:100%}
 .number{width:100%;background:#f4f5f9;border:0;color:#202432;border-radius:9px;padding:9px 12px}
 .duration-unit{padding-left:9px;color:#687287;white-space:nowrap;font-size:13px}
-.time-box{display:table;width:100%;table-layout:fixed;background:transparent;border:0;padding:4px 12px}
+.time-box{display:table;width:100%;table-layout:fixed;background:#f3f4fa;border:0;border-radius:14px;padding:10px 12px}
 .time-part,.time-sep{display:table-cell;vertical-align:middle;text-align:center}
 .time-part{width:42%}
 .time-sep{width:16%;font-size:31px;font-weight:600;color:#6e7890;padding-bottom:15px}
-.time-select{width:100%;font-size:30px;font-weight:600;color:#252d46;background:#f1f3f8;border:0;border-radius:10px;padding:5px 4px;text-align:center}
+.time-entry{display:inline-block;position:relative;padding-right:24px;vertical-align:middle}
+.time-value{width:54px;font:600 32px/1.2 "Segoe UI",sans-serif;color:#252d46;background:transparent;border:0;border-radius:6px;padding:1px 0;text-align:center}
+.time-steps{position:absolute;right:0;top:0;width:22px}
+.step{display:block;width:22px;height:19px;padding:0;border:0;border-radius:5px;background:transparent;color:#657196;line-height:17px}
+.step:hover,.step:active{background:#e1e6fb;color:#4052c1}
+.step:before{content:"";display:inline-block;width:7px;height:7px;border-left:2px solid currentColor;border-top:2px solid currentColor;transform:rotate(45deg);vertical-align:0}
+.step.down:before{transform:rotate(225deg);vertical-align:3px}
 .time-label{font-size:12px;color:#687287;margin-top:4px}
-.select{width:100%;padding:10px 12px;background:#f1f3f8;border:0;border-radius:10px;color:#303748}
+.delay-options{font-size:0;white-space:nowrap}
+.delay-choice{width:calc(25% - 4px);margin:0 2px;padding:9px 1px;border:0;border-radius:9px;background:#f1f3f8;color:#46516a;font-size:13px}
+.delay-choice.selected{background:#e7ebff;color:#4052c1;font-weight:700}
 .actions{margin-top:12px;font-size:0;white-space:nowrap}
 .primary,.secondary{width:100%;padding:12px 10px;border:0;border-radius:11px;font-weight:700;font-size:15px}
 .actions .primary,.actions .secondary{display:inline-block;width:49%;padding:11px 4px;vertical-align:middle}
@@ -97,11 +105,13 @@ h1{font-size:25px;line-height:1.3;font-weight:700;letter-spacing:.5px}
   .panel-desc,.help,.footer{font-size:11px}
   .field{margin-top:7px}
   .field-label{margin-bottom:4px;font-size:13px}
-  .mode button,.preset,.select{padding-top:6px;padding-bottom:6px}
+  .mode button,.preset,.delay-choice{padding-top:6px;padding-bottom:6px}
   .duration-row{margin-top:5px}
   .number{padding:5px 8px}
   .time-box{padding:4px 12px}
-  .time-select{font-size:25px;padding:2px}
+  .time-value{font-size:25px;width:43px}
+  .step{height:15px;line-height:13px}
+  .time-steps{top:0}
   .actions{margin-top:8px}
   .actions .primary,.actions .secondary{padding:7px 3px;font-size:13px}
   .footer{margin-top:5px;line-height:1.3}
@@ -157,9 +167,9 @@ h1{font-size:25px;line-height:1.3;font-weight:700;letter-spacing:.5px}
     <div class="field hidden" id="onceClockField">
       <span class="field-label">关机时间</span>
       <div class="time-box">
-        <div class="time-part"><select class="time-select" id="onceHour" aria-label="单次关机小时"></select><p class="time-label">小时</p></div>
+        <div class="time-part"><div class="time-entry"><input class="time-value" id="onceHour" maxlength="2" aria-label="单次关机小时"><div class="time-steps"><button class="step" data-target="onceHour" data-dir="1" aria-label="增加单次小时"></button><button class="step down" data-target="onceHour" data-dir="-1" aria-label="减少单次小时"></button></div></div><p class="time-label">小时</p></div>
         <span class="time-sep">:</span>
-        <div class="time-part"><select class="time-select" id="onceMinute" aria-label="单次关机分钟"></select><p class="time-label">分钟</p></div>
+        <div class="time-part"><div class="time-entry"><input class="time-value" id="onceMinute" maxlength="2" aria-label="单次关机分钟"><div class="time-steps"><button class="step" data-target="onceMinute" data-dir="1" aria-label="增加单次分钟"></button><button class="step down" data-target="onceMinute" data-dir="-1" aria-label="减少单次分钟"></button></div></div><p class="time-label">分钟</p></div>
       </div>
       <p class="help">所选时间已过时，将安排在明天。</p>
     </div>
@@ -174,19 +184,20 @@ h1{font-size:25px;line-height:1.3;font-weight:700;letter-spacing:.5px}
     <div class="field">
       <span class="field-label">每天关机时间</span>
       <div class="time-box">
-        <div class="time-part"><select class="time-select" id="dailyHour" aria-label="每日关机小时"></select><p class="time-label">小时</p></div>
+        <div class="time-part"><div class="time-entry"><input class="time-value" id="dailyHour" maxlength="2" aria-label="每日关机小时"><div class="time-steps"><button class="step" data-target="dailyHour" data-dir="1" aria-label="增加每日小时"></button><button class="step down" data-target="dailyHour" data-dir="-1" aria-label="减少每日小时"></button></div></div><p class="time-label">小时</p></div>
         <span class="time-sep">:</span>
-        <div class="time-part"><select class="time-select" id="dailyMinute" aria-label="每日关机分钟"></select><p class="time-label">分钟</p></div>
+        <div class="time-part"><div class="time-entry"><input class="time-value" id="dailyMinute" maxlength="2" aria-label="每日关机分钟"><div class="time-steps"><button class="step" data-target="dailyMinute" data-dir="1" aria-label="增加每日分钟"></button><button class="step down" data-target="dailyMinute" data-dir="-1" aria-label="减少每日分钟"></button></div></div><p class="time-label">分钟</p></div>
       </div>
     </div>
     <div class="field">
       <label class="field-label" for="delay">到点后等待</label>
-      <select class="select" id="delay">
-        <option value="0">立即关机</option>
-        <option value="30">30 秒</option>
-        <option value="60" selected>60 秒</option>
-        <option value="120">2 分钟</option>
-      </select>
+      <input type="hidden" id="delay" value="60">
+      <div class="delay-options">
+        <button class="delay-choice" data-delay="0" aria-pressed="false">立即</button>
+        <button class="delay-choice" data-delay="30" aria-pressed="false">30 秒</button>
+        <button class="delay-choice selected" data-delay="60" aria-pressed="true">60 秒</button>
+        <button class="delay-choice" data-delay="120" aria-pressed="false">2 分钟</button>
+      </div>
       <p class="help">等待期间 Windows 可显示关机提醒。</p>
     </div>
     <div class="actions">
@@ -203,11 +214,58 @@ document.onmousedown=function(){document.body.className='mouse-mode';};
 document.onkeydown=function(e){if(e.keyCode===9)document.body.className='';};
 function pad(n){return ('0'+n).slice(-2);}
 function call(name,arg){try{return window.external[name](arg||'');}catch(e){return 'err';}}
-function options(id,max){var s=el(id);for(var i=0;i<=max;i++){var o=document.createElement('option');o.value=pad(i);o.text=pad(i);s.appendChild(o);}}
-options('onceHour',23);options('onceMinute',59);options('dailyHour',23);options('dailyMinute',59);
 var initial=new Date(new Date().getTime()+30*60000);
 el('onceHour').value=pad(initial.getHours());el('onceMinute').value=pad(initial.getMinutes());
 el('dailyHour').value='23';el('dailyMinute').value='00';
+var timeLimits={onceHour:23,onceMinute:59,dailyHour:23,dailyMinute:59};
+function normalizeTime(id){
+  var input=el(id),max=timeLimits[id],value=parseInt(input.value,10);
+  if(isNaN(value))value=parseInt(input.getAttribute('data-last'),10)||0;
+  value=Math.max(0,Math.min(max,value));
+  input.value=pad(value);input.setAttribute('data-last',String(value));
+  return value;
+}
+function stepTime(id,dir){
+  var value=normalizeTime(id),count=timeLimits[id]+1;
+  el(id).value=pad((value+dir+count)%count);normalizeTime(id);
+}
+function bindTime(id){
+  var input=el(id);
+  normalizeTime(id);
+  input.onfocus=function(){this.select();};
+  input.oninput=function(){this.value=this.value.replace(/[^0-9]/g,'').slice(0,2);};
+  input.onblur=function(){normalizeTime(id);};
+  input.onkeydown=function(e){
+    e=e||window.event;
+    if(e.keyCode===38||e.keyCode===40){
+      stepTime(id,e.keyCode===38?1:-1);
+      if(e.preventDefault)e.preventDefault();else e.returnValue=false;
+    }
+  };
+}
+for(var timeId in timeLimits)if(timeLimits.hasOwnProperty(timeId))bindTime(timeId);
+var stepButtons=document.getElementsByClassName('step');
+for(var si=0;si<stepButtons.length;si++){
+  stepButtons[si].onclick=function(){stepTime(this.getAttribute('data-target'),parseInt(this.getAttribute('data-dir'),10));};
+}
+function timePair(prefix){
+  var hour=prefix+'Hour',minute=prefix+'Minute';
+  normalizeTime(hour);normalizeTime(minute);
+  return el(hour).value+'|'+el(minute).value;
+}
+function setDelay(value){
+  el('delay').value=String(value);
+  var choices=document.getElementsByClassName('delay-choice');
+  for(var i=0;i<choices.length;i++){
+    var selected=choices[i].getAttribute('data-delay')===String(value);
+    choices[i].className='delay-choice'+(selected?' selected':'');
+    choices[i].setAttribute('aria-pressed',String(selected));
+  }
+}
+var delayChoices=document.getElementsByClassName('delay-choice');
+for(var di=0;di<delayChoices.length;di++){
+  delayChoices[di].onclick=function(){setDelay(this.getAttribute('data-delay'));};
+}
 var mode='duration',onceTime=0,dailyTime=0;
 function selectTab(daily){
   el('oncePanel').className='panel'+(daily?' hidden':'');
@@ -316,7 +374,7 @@ function refresh(){
 }
 function loadDaily(){
   var p=String(call('getDailySettings','')).split('|');
-  if(p.length===3){el('dailyHour').value=p[0];el('dailyMinute').value=p[1];el('delay').value=p[2];}
+  if(p.length===3){el('dailyHour').value=p[0];el('dailyMinute').value=p[1];setDelay(p[2]);normalizeTime('dailyHour');normalizeTime('dailyMinute');}
 }
 el('startOnce').onclick=function(){
   var r;
@@ -324,7 +382,7 @@ el('startOnce').onclick=function(){
     var m=Number(el('minutes').value);
     if(!m||m<1||m>5256000||Math.floor(m)!==m){feedback('请输入有效的正整数分钟数。',true);return;}
     r=call('setOnce',String(m));
-  }else r=call('setOnceAt',el('onceHour').value+'|'+el('onceMinute').value);
+  }else r=call('setOnceAt',timePair('once'));
   if(String(r).indexOf('ok|')===0)feedback('单次定时已设置。',false);else failed();
   refresh();
 };
@@ -332,7 +390,7 @@ el('cancelOnce').onclick=function(){
   if(call('cancelOnce','')==='ok')feedback('已取消单次定时。',false);else failed();refresh();
 };
 el('saveDaily').onclick=function(){
-  var r=call('setTask',el('dailyHour').value+'|'+el('dailyMinute').value+'|'+el('delay').value);
+  var r=call('setTask',timePair('daily')+'|'+el('delay').value);
   if(r==='ok')feedback('每日关机设置已保存。',false);else failed();refresh();
 };
 el('cancelDaily').onclick=function(){
