@@ -7,13 +7,14 @@
 <title>定时关机</title>
 <style>
 *{box-sizing:border-box}
-html{min-height:100%;background:#f3f4f8}
+html,body{width:100%;height:100%;overflow:hidden}
+html{background:#f3f4f8}
 body{margin:0;background:#f3f4f8;color:#202432;font:15px "Segoe UI","Microsoft YaHei UI","Microsoft YaHei",sans-serif;-ms-text-size-adjust:100%}
 button,select,input{font:inherit}
 button{cursor:pointer}
 button:focus,select:focus,input:focus{outline:2px solid #5264d9;outline-offset:2px}
-.shell{max-width:500px;margin:0 auto;padding:20px 22px 16px}
-.header{display:table;width:100%;margin-bottom:18px}
+.shell{width:100%;max-width:500px;margin:0 auto;padding:16px 20px 12px}
+.header{display:table;width:100%;margin-bottom:12px}
 .brand-icon,.brand-copy{display:table-cell;vertical-align:middle}
 .brand-icon{width:48px;height:48px;text-align:center;background:#5264d9;border-radius:15px;box-shadow:0 3px 8px rgba(65,80,175,.18)}
 .brand-icon svg{width:26px;height:26px;vertical-align:middle}
@@ -21,12 +22,12 @@ button:focus,select:focus,input:focus{outline:2px solid #5264d9;outline-offset:2
 h1,h2,h3,p{margin:0}
 h1{font-size:25px;line-height:1.3;font-weight:700;letter-spacing:.5px}
 .subtitle{font-size:13px;color:#687287;margin-top:3px;line-height:1.5}
-.overview{position:relative;overflow:hidden;background:#252e51;background:linear-gradient(120deg,#252e51,#394987);border-radius:20px;color:#fff;padding:19px 20px 18px;box-shadow:0 5px 14px rgba(39,50,91,.13);margin-bottom:22px}
+.overview{position:relative;overflow:hidden;background:#252e51;background:linear-gradient(120deg,#252e51,#394987);border-radius:17px;color:#fff;padding:13px 16px;box-shadow:0 3px 9px rgba(39,50,91,.13);margin-bottom:13px}
 .ring{position:absolute;width:160px;height:160px;border:1px solid rgba(255,255,255,.10);border-radius:50%;right:-42px;top:-55px;pointer-events:none}
 .ring:after,.ring:before{content:"";position:absolute;border:1px solid rgba(255,255,255,.10);border-radius:50%;top:13px;left:13px;right:13px;bottom:13px}
 .ring:after{top:28px;left:28px;right:28px;bottom:28px}
 .overview-content{position:relative;z-index:1}
-.overview-head{display:table;width:100%;margin-bottom:12px}
+.overview-head{display:table;width:100%;margin-bottom:6px}
 .overview-label,.badge-wrap{display:table-cell;vertical-align:middle}
 .overview-label{font-size:13px;color:#d8dff7;font-weight:600}
 .badge-wrap{text-align:right}
@@ -35,16 +36,16 @@ h1{font-size:25px;line-height:1.3;font-weight:700;letter-spacing:.5px}
 .indicator.active{background:#8ce4b4}
 .next-title{font-size:26px;font-weight:700;line-height:1.3;letter-spacing:.2px}
 .next-detail{font-size:13px;line-height:1.5;color:#d3dcf6;margin-top:5px}
-.schedule-tabs{display:table;width:100%;table-layout:fixed;background:#e5e7ef;border-radius:13px;padding:4px;margin-bottom:14px}
+.schedule-tabs{display:table;width:100%;table-layout:fixed;background:#e5e7ef;border-radius:13px;padding:3px;margin-bottom:10px}
 .tab{display:table-cell;width:50%;border:0;background:transparent;color:#596378;font-weight:600;padding:10px 5px;border-radius:10px;text-align:center}
 .tab.selected{background:#fff;color:#4052c1;box-shadow:0 1px 4px rgba(30,40,65,.11)}
 .tab-dot{display:inline-block;width:7px;height:7px;background:#a2aabb;border-radius:50%;margin-left:5px;vertical-align:2px}
 .tab-dot.active{background:#269361}
-.panel{background:#fff;border:1px solid #e2e5ee;border-radius:18px;padding:20px;box-shadow:0 2px 7px rgba(30,40,65,.035)}
+.panel{background:#fff;border:1px solid #e2e5ee;border-radius:16px;padding:15px 16px;box-shadow:0 2px 7px rgba(30,40,65,.035)}
 .hidden{display:none!important}
-.panel-title{font-size:19px;line-height:1.4;font-weight:700}
-.panel-desc{font-size:13px;color:#687287;margin-top:4px;line-height:1.6}
-.field{margin-top:16px}
+.panel-title{display:none}
+.panel-desc{font-size:13px;color:#687287;margin:0;line-height:1.5}
+.field{margin-top:10px}
 .field-label{display:block;font-size:14px;font-weight:600;color:#303748;margin-bottom:8px}
 .mode{display:table;width:100%;table-layout:fixed;border:1px solid #dce0eb;border-radius:11px;overflow:hidden}
 .mode button{display:table-cell;width:50%;padding:9px 4px;background:#f8f9fc;border:0;color:#596378;font-size:14px}
@@ -52,30 +53,58 @@ h1{font-size:25px;line-height:1.3;font-weight:700;letter-spacing:.5px}
 .presets{width:100%;white-space:nowrap;font-size:0}
 .preset{display:inline-block;width:calc(25% - 4px);margin:0 2px;padding:10px 1px;background:#f5f6fa;border:1px solid #e3e6ef;border-radius:10px;color:#46516a;font-size:13px;white-space:nowrap}
 .preset.selected{background:#edf0ff;color:#4052c1;border-color:#8491eb;font-weight:700}
-.duration-row{display:table;width:100%;margin-top:12px}
+.duration-row{display:table;width:100%;margin-top:8px}
 .duration-input,.duration-unit{display:table-cell;vertical-align:middle}
 .duration-input{width:100%}
 .number{width:100%;background:#fafbfe;border:1px solid #dce0eb;color:#202432;border-radius:10px;padding:9px 12px}
 .duration-unit{padding-left:9px;color:#687287;white-space:nowrap;font-size:13px}
-.time-box{display:table;width:100%;table-layout:fixed;background:#f6f7fb;border:1px solid #e3e6ef;border-radius:15px;padding:12px 18px}
+.time-box{display:table;width:100%;table-layout:fixed;background:#f6f7fb;border:1px solid #e3e6ef;border-radius:15px;padding:8px 16px}
 .time-part,.time-sep{display:table-cell;vertical-align:middle;text-align:center}
 .time-part{width:42%}
 .time-sep{width:16%;font-size:31px;font-weight:600;color:#6e7890;padding-bottom:15px}
 .time-select{width:100%;font-size:32px;font-weight:600;color:#252d46;background:#fff;border:1px solid #dce0eb;border-radius:10px;padding:5px 4px;text-align:center}
 .time-label{font-size:12px;color:#687287;margin-top:4px}
 .select{width:100%;padding:10px 12px;background:#fafbfe;border:1px solid #dce0eb;border-radius:10px;color:#303748}
-.actions{margin-top:18px}
+.actions{margin-top:12px;font-size:0;white-space:nowrap}
 .primary,.secondary{width:100%;padding:12px 10px;border:0;border-radius:11px;font-weight:700;font-size:15px}
+.actions .primary,.actions .secondary{display:inline-block;width:49%;padding:11px 4px;vertical-align:middle}
+.actions .secondary{margin:0 0 0 2%}
 .primary{background:#5264d9;color:white;box-shadow:0 2px 5px rgba(65,80,175,.16)}
 .primary:hover{background:#4557c9}
-.secondary{background:#f2f3f8;color:#505c75;margin-top:8px;font-weight:600}
+.secondary{background:#f2f3f8;color:#505c75;margin-top:6px;font-weight:600}
 .secondary:disabled{color:#929aab;background:#f5f6f9;cursor:default}
 .help{font-size:12px;color:#687287;line-height:1.6;margin-top:8px}
 .feedback{margin-top:12px;padding:10px 12px;border-radius:10px;background:#e6f4ec;color:#226746;font-size:13px;line-height:1.5;word-wrap:break-word;white-space:pre-wrap}
 .feedback.error{background:#fff0ed;color:#9a3525}
-.footer{color:#697386;font-size:12px;line-height:1.6;margin:16px 3px 0}
+.footer{color:#697386;font-size:12px;line-height:1.5;margin:10px 3px 0}
 .footer strong{font-weight:600;color:#536078}
 @media(max-width:380px){.shell{padding:16px 12px}.panel{padding:15px}.overview{padding:16px}.next-title{font-size:23px}}
+@media(max-height:540px){
+  .shell{padding:8px 12px}
+  .header{margin-bottom:6px}
+  .brand-icon{width:36px;height:36px;border-radius:11px}
+  .brand-icon svg{width:21px;height:21px}
+  h1{font-size:20px}
+  .subtitle{display:none}
+  .overview{padding:8px 12px;margin-bottom:7px;border-radius:13px}
+  .overview-head{margin-bottom:2px}
+  .next-title{font-size:21px}
+  .next-detail{font-size:12px;margin-top:2px}
+  .schedule-tabs{margin-bottom:6px}
+  .tab{padding:6px 4px;font-size:14px}
+  .panel{padding:9px 12px;border-radius:12px}
+  .panel-desc,.help,.footer{font-size:11px}
+  .field{margin-top:7px}
+  .field-label{margin-bottom:4px;font-size:13px}
+  .mode button,.preset,.select{padding-top:6px;padding-bottom:6px}
+  .duration-row{margin-top:5px}
+  .number{padding:5px 8px}
+  .time-box{padding:4px 12px}
+  .time-select{font-size:25px;padding:2px}
+  .actions{margin-top:8px}
+  .actions .primary,.actions .secondary{padding:7px 3px;font-size:13px}
+  .footer{margin-top:5px;line-height:1.3}
+}
 </style>
 </head>
 <body>
@@ -185,6 +214,7 @@ function selectTab(daily){
   el('onceTab').setAttribute('aria-pressed',String(!daily));
   el('dailyTab').setAttribute('aria-pressed',String(daily));
   hideFeedback();
+  fitPage();
 }
 el('onceTab').onclick=function(){selectTab(false);};
 el('dailyTab').onclick=function(){selectTab(true);};
@@ -197,6 +227,7 @@ function selectMode(clock){
   el('durationMode').setAttribute('aria-pressed',String(!clock));
   el('clockMode').setAttribute('aria-pressed',String(clock));
   hideFeedback();
+  fitPage();
 }
 el('durationMode').onclick=function(){selectMode(false);};
 el('clockMode').onclick=function(){selectMode(true);};
@@ -210,11 +241,33 @@ function hideFeedback(){el('feedback').className='feedback hidden';}
 function feedback(message,error){
   el('feedback').textContent=message;
   el('feedback').className='feedback'+(error?' error':'');
+  fitPage();
 }
 function failed(){
   var detail=call('getLastError','');
-  feedback('设置失败。'+(detail && detail!=='err'?'\n'+detail:'请检查输入和 Windows 权限。'),true);
+  feedback('操作失败，请检查 Windows 错误信息。',true);
+  if(detail && detail!=='err') alert('Windows 返回的信息：\n'+detail);
 }
+// 在所有分页和定时方式中取最大高度，切换时保持相同的缩放比例。
+function fitPage(){
+  var shell=document.querySelector('.shell');
+  if(!shell)return;
+  var once=el('oncePanel'),daily=el('dailyPanel'),duration=el('durationField'),clock=el('onceClockField');
+  var saved=[once.className,daily.className,duration.className,clock.className];
+  shell.style.zoom=1;
+  var maxHeight=0;
+  function measure(){var r=shell.getBoundingClientRect();maxHeight=Math.max(maxHeight,r.bottom-r.top);}
+  once.className='panel';daily.className='panel hidden';
+  duration.className='field';clock.className='field hidden';measure();
+  duration.className='field hidden';clock.className='field';measure();
+  once.className='panel hidden';daily.className='panel';measure();
+  once.className=saved[0];daily.className=saved[1];duration.className=saved[2];clock.className=saved[3];
+  var available=document.documentElement.clientHeight-2;
+  if(maxHeight>0 && available>0) shell.style.zoom=Math.min(1,available/maxHeight);
+}
+var fitTimer;
+window.onresize=function(){clearTimeout(fitTimer);fitTimer=setTimeout(fitPage,40);};
+window.onload=fitPage;
 function dateText(t){
   var d=new Date(t),now=new Date(),tomorrow=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1);
   var day=d.getFullYear()===now.getFullYear()&&d.getMonth()===now.getMonth()&&d.getDate()===now.getDate()?'今天':
@@ -268,7 +321,7 @@ el('saveDaily').onclick=function(){
 el('cancelDaily').onclick=function(){
   if(call('cancelTask','')==='ok')feedback('已取消每日关机。',false);else failed();refresh();
 };
-refresh();loadDaily();
+refresh();loadDaily();fitPage();
 setInterval(render,1000);setInterval(refresh,15000);
 </script>
 </body>

@@ -2,6 +2,8 @@
 
 Windows 10 / 11 单文件定时关机工具。通过简洁的计划概览管理单次定时和每日关机。
 
+界面采用单屏布局，随窗口尺寸自动调整，所有设置均可在当前页面内查看，无需滚动。
+
 ## 下载与运行
 
 [下载 AutoShutdown.exe](https://github.com/Joneslei/WinAutoShutdown/raw/refs/heads/main/AutoShutdown.exe)

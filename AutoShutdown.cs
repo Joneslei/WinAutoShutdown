@@ -296,16 +296,21 @@ namespace AutoShutdownApp
         public MainForm()
         {
             this.Text = "定时关机";
-            this.ClientSize = new System.Drawing.Size(500, 740);
-            this.MinimumSize = new System.Drawing.Size(430, 500);
             this.StartPosition = FormStartPosition.CenterScreen;
             this.FormBorderStyle = FormBorderStyle.Sizable;
+            System.Drawing.Rectangle area = Screen.PrimaryScreen.WorkingArea;
+            this.MinimumSize = new System.Drawing.Size(
+                Math.Min(400, Math.Max(240, area.Width - 12)),
+                Math.Min(440, Math.Max(240, area.Height - 12)));
+            this.Size = new System.Drawing.Size(
+                Math.Min(500, Math.Max(240, area.Width - 16)),
+                Math.Min(660, Math.Max(240, area.Height - 16)));
             this.BackColor = System.Drawing.Color.FromArgb(243, 244, 248);
 
             WebBrowser wb = new WebBrowser();
             wb.Dock = DockStyle.Fill;
             wb.ObjectForScripting = new Bridge();
-            wb.ScrollBarsEnabled = true;
+            wb.ScrollBarsEnabled = false;
             wb.DocumentCompleted += delegate(object s, WebBrowserDocumentCompletedEventArgs e) {
                 try { wb.Document.InvokeScript("refresh"); } catch { }
             };
